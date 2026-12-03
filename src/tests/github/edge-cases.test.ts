@@ -264,7 +264,7 @@ describe("commit messages", () => {
   });
 
   it("preserves emoji, CJK, RTL, combining marks and control characters verbatim", async () => {
-    const msg = "feat: 🚀 日本語 مرحبا é́ ​‮ tab\there\r\nline2\u0007";
+    const msg = "feat: 🚀 日本語 مرحبا é́ \u200b\u202e tab\there\r\nline2\u0007";
     expect(await messageOf(msg)).toBe(msg);
   });
 

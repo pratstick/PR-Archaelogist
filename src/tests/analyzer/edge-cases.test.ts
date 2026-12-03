@@ -343,7 +343,7 @@ function gallery(): [string, () => RepoSnapshot][] {
         b.many(25, (i) => ({
           author: i % 2 ? "Zoë Ñúñez" : AUTHOR,
           login: i % 2 ? null : LOGIN,
-          message: ["修复", "🐛", "✨ feat: 新功能", "Ünïcödé fix", "‮evil"][i % 5],
+          message: ["修复", "🐛", "✨ feat: 新功能", "Ünïcödé fix", "\u202eevil"][i % 5],
           files: [[`src/日本語/ファイル${i % 4}.ts`, i < 4 ? "added" : "modified", 7, 3]],
         }));
         return b.build();
