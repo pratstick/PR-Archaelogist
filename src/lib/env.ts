@@ -21,6 +21,8 @@ export const serverEnvSchema = z.object({
   OPENAI_API_KEY: optionalString,
   OPENAI_MODEL: optionalString,
   MAX_COMMITS: z.coerce.number().int().min(1).max(200).default(150),
+  /** HMAC key for hashing client IPs in rate-limit keys; defaults to a key derived from DATABASE_URL. */
+  IP_HASH_SECRET: optionalString,
   AI_DAILY_LIMIT: z.coerce.number().int().min(0).default(200),
   NEXT_PUBLIC_APP_URL: z.url().default("http://localhost:3000"),
 });
