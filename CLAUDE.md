@@ -19,6 +19,7 @@ lib/github  ──▶  RepoSnapshot (JSON)  ──▶  lib/analyzer (pure)  ─�
 - **The AI never invents findings, metrics, SHAs or paths.** It receives `AnalysisResult` only, never source code. Every claim cites finding IDs and passes `lib/report/validate.ts`, otherwise it is dropped. Reports must render fully when AI is disabled.
 - **GitHub access** goes through Octokit to api.github.com, using owner/repo from `lib/security/parse-repo-url.ts` only. Never fetch user-supplied URLs. Never clone, download or execute repository code.
 - **Analysis runs** in `after()` from `POST /api/analyze`. The client polls `GET /api/report/[id]`. There is no queue in the MVP.
+- **Ingestion** (`lib/github/snapshot.ts`) needs `GITHUB_TOKEN`, because GitHub's GraphQL API has no anonymous access. Metadata and history are required. Commit details, tree, README, manifests and TODO scans degrade to partial data, and each gap is recorded in `window.notes`. Record fixtures with `npx tsx scripts/snapshot.ts owner/repo [maxCommits] > file.json`.
 - **Env** is read via `getServerEnv()` (`lib/env.ts`, zod, lazy). Secrets stay server-side.
 
 Full plan: phases 1–7 (foundation → ingestion → forensic engine → AI analyst → frontend → sharing → audit).

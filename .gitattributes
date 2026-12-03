@@ -1,0 +1,4 @@
+# Normalize to LF everywhere (Prettier writes LF; avoids CRLF churn on Windows).
+* text=auto eol=lf
+*.png binary
+*.ico binary

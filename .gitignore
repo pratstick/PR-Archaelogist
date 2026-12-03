@@ -51,3 +51,6 @@ next-env.d.ts
 /test-results/
 /blob-report/
 .claude/settings.local.json
+
+# local planning notes
+/plan.md
