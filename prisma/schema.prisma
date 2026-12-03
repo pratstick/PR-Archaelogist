@@ -1,0 +1,100 @@
+// PR Archaeologist data model.
+// Connection URLs live in prisma.config.ts (CLI) and src/lib/db/client.ts (runtime adapter).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AnalysisStatus {
+  queued
+  running
+  completed
+  failed
+}
+
+model Repository {
+  id            String     @id @default(cuid())
+  owner         String
+  name          String
+  /// Lowercased "owner/name"; the lookup key.
+  fullName      String     @unique
+  githubUrl     String
+  defaultBranch String
+  analyzedAt    DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  analyses      Analysis[]
+}
+
+model Analysis {
+  /// Public, unguessable report id used in /report/[id].
+  id            String         @id @default(cuid())
+  repositoryId  String
+  repository    Repository     @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  headSha       String
+  engineVersion String
+  commitCount   Int            @default(0)
+  status        AnalysisStatus @default(queued)
+  /// fetching_metadata | fetching_commits | analyzing | interpreting
+  stage         String?
+  error         String?
+  metrics       Json?
+  timeline      Json?
+  /// { id, scores, drivers }
+  archetype     Json?
+  aiSummary     Json?
+  /// ok | partial | fallback | disabled
+  aiStatus      String?
+  caseNumber    Int            @default(autoincrement())
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  findings      Finding[]
+
+  @@index([repositoryId, headSha, engineVersion])
+  @@index([status, updatedAt])
+}
+
+model Finding {
+  id             String   @id @default(cuid())
+  analysisId     String
+  analysis       Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  /// Stable key within an analysis, e.g. "hotspot-001".
+  key            String
+  category       String
+  severity       String
+  title          String
+  description    String
+  /// { commitShas: string[]; filePaths: string[]; metrics: Record<string, number | string> }
+  evidence       Json
+  interpretation String
+  confidence     String
+  isHeuristic    Boolean  @default(false)
+  rank           Int
+
+  @@unique([analysisId, key])
+  @@index([analysisId, rank])
+}
+
+/// Commit details are immutable by SHA; caching them saves one GitHub API call per commit on re-analysis.
+model CommitCache {
+  repoFullName String
+  sha          String
+  payload      Json
+  createdAt    DateTime @default(now())
+
+  @@id([repoFullName, sha])
+}
+
+/// Fixed-window counters for per-IP rate limiting (key = hashed IP + scope).
+model RateLimit {
+  key         String
+  windowStart DateTime
+  count       Int      @default(0)
+
+  @@id([key, windowStart])
+}
