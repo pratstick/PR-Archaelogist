@@ -6,3 +6,5 @@ test-results
 src/generated
 package-lock.json
 prisma/migrations
+src/tests/fixtures
+src/tests/**/__snapshots__
